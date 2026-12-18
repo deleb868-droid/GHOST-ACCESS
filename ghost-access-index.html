@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#101827">
+<title>GHOST-ACCESS | Defensive Security Workbench</title>
+<style>
+:root{--bg:#0b1220;--panel:#121d2e;--panel2:#17253a;--line:#293a52;--text:#edf4ff;--muted:#9db0c9;--accent:#42d3a5;--warn:#f4c66a;--bad:#ff7b83}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px system-ui,-apple-system,Segoe UI,sans-serif}
+header{padding:22px 18px 18px;background:linear-gradient(135deg,#14253b,#0c1727);border-bottom:1px solid var(--line)}
+.brand{font-size:23px;font-weight:850;letter-spacing:1px}.brand span{color:var(--accent)}header p{margin:6px 0 0;color:var(--muted);font-size:13px}
+main{max-width:1000px;margin:auto;padding:16px}.notice{border:1px solid #6c5830;background:#2b2417;color:#ffe5ad;padding:12px;border-radius:12px;font-size:13px;line-height:1.5;margin-bottom:16px}
+nav{display:flex;gap:8px;overflow:auto;padding:2px 0 14px}nav button{white-space:nowrap;background:var(--panel);border:1px solid var(--line);color:var(--text);padding:10px 13px;border-radius:10px}
+nav button.active{background:#1b4a43;border-color:var(--accent)}
+section{display:none}section.active{display:block}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:15px;margin-bottom:12px}
+h2{font-size:19px;margin:0 0 12px}h3{font-size:15px;margin:0 0 8px}.muted{color:var(--muted)}.metric{font-size:28px;font-weight:800;margin-top:6px}
+label{display:block;color:var(--muted);font-size:13px;margin:11px 0 5px}
+input,select,textarea{width:100%;background:#0b1524;color:var(--text);border:1px solid var(--line);border-radius:9px;padding:11px;font:inherit}
+textarea{min-height:135px;resize:vertical}
+button.primary{background:var(--accent);color:#062018;border:0;font-weight:750;padding:11px 15px;border-radius:9px;margin-top:12px}
+button.secondary{background:var(--panel2);color:var(--text);border:1px solid var(--line);padding:9px 12px;border-radius:9px}
+button.danger{background:#40232a;color:#ffd8dc;border:1px solid #78414b;padding:8px 10px;border-radius:8px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.item{padding:12px 0;border-top:1px solid var(--line)}.pill{font-size:11px;padding:4px 8px;border-radius:99px;background:#1c3e38;color:#9ff0d3}
+.result{padding:11px;border-radius:10px;margin:8px 0;background:#17283a;border:1px solid var(--line)}
+.pass{border-left:4px solid var(--accent)}.review{border-left:4px solid var(--warn)}.fail{border-left:4px solid var(--bad)}
+small{color:var(--muted)}footer{text-align:center;color:var(--muted);font-size:12px;padding:25px 10px}
+</style>
+</head>
+<body>
+<header><div class="brand">GHOST<span>-ACCESS</span></div><p>Defensive Security Workbench · Version 0.1</p></header>
+<main>
+<div class="notice"><strong>Authorisation required.</strong> Use this workbench only for systems you own or have explicit permission to assess. This first release records assets and analyses security-header text you provide; it does not perform network scans or exploit systems.</div>
+<nav>
+<button class="active" data-tab="home">Dashboard</button>
+<button data-tab="assets">Asset register</button>
+<button data-tab="headers">Header analyser</button>
+<button data-tab="history">Assessment history</button>
+</nav>
+<section id="home" class="active">
+<div class="grid">
+<div class="card"><div class="muted">Registered assets</div><div class="metric" id="assetCount">0</div></div>
+<div class="card"><div class="muted">Saved assessments</div><div class="metric" id="assessmentCount">0</div></div>
+<div class="card"><div class="muted">Latest result</div><div class="metric" id="latestScore">—</div></div>
+</div>
+<div class="card"><h2>Getting started</h2><p class="muted">1. Add an authorised asset. 2. Obtain its HTTP response headers through an approved administrative tool or browser developer tools. 3. Paste the headers into the analyser. 4. Save the assessment record.</p><p class="muted">Data is stored in this browser on this device. Clearing browser data may erase it.</p></div>
+</section>
+<section id="assets">
+<div class="card"><h2>Register an authorised asset</h2>
+<label for="assetName">Asset name</label><input id="assetName" placeholder="e.g. My business website">
+<label for="assetUrl">Website or host</label><input id="assetUrl" placeholder="https://example.com">
+<label for="assetOwner">Owner / permission reference</label><input id="assetOwner" placeholder="e.g. Owned by me / approval ticket">
+<label><input type="checkbox" id="authorised" style="width:auto"> I confirm I own this asset or have explicit permission to assess it.</label>
+<button class="primary" id="addAsset">Add asset</button>
+<div id="assetList"></div>
+</div>
+</section>
+<section id="headers">
+<div class="card"><h2>HTTP security-header analyser</h2>
+<p class="muted">Paste raw response headers from an authorised website. Include header names and values, one per line. The analyser checks common browser security protections.</p>
+<label for="headerAsset">Registered asset</label><select id="headerAsset"><option value="">Select an asset</option></select>
+<label for="rawHeaders">HTTP response headers</label><textarea id="rawHeaders" placeholder="HTTP/2 200&#10;content-type: text/html&#10;strict-transport-security: max-age=31536000; includeSubDomains&#10;content-security-policy: default-src 'self'"></textarea>
+<button class="primary" id="analyse">Analyse headers</button>
+<div id="headerResults" aria-live="polite"></div>
+</div>
+</section>
+<section id="history">
+<div class="card"><div class="row"><h2>Assessment history</h2><button class="secondary" id="exportData">Export JSON</button></div><div id="historyList"></div></div>
+</section>
+<footer>GHOST-ACCESS · Defensive use only · Local browser storage</footer>
+</main>
+<script>
+const store={assets:'ga_assets_v1',assessments:'ga_assessments_v1'};
+const read=k=>JSON.parse(localStorage.getItem(k)||'[]');
+const write=(k,v)=>localStorage.setItem(k,JSON.stringify(v));
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function refresh(){
+ const assets=read(store.assets),assess=read(store.assessments);
+ document.getElementById('assetCount').textContent=assets.length;
+ document.getElementById('assessmentCount').textContent=assess.length;
+ document.getElementById('latestScore').textContent=assess.length?assess[0].score+'%':'—';
+ document.getElementById('assetList').innerHTML=assets.length?assets.map(a=>`<div class="item"><div class="row"><strong>${esc(a.name)}</strong><button class="danger" data-remove="${a.id}">Remove</button></div><div class="muted">${esc(a.url)}</div><small>Permission: ${esc(a.owner)}</small></div>`).join(''):'<p class="muted">No assets registered yet.</p>';
+ document.getElementById('headerAsset').innerHTML='<option value="">Select an asset</option>'+assets.map(a=>`<option value="${a.id}">${esc(a.name)} — ${esc(a.url)}</option>`).join('');
+ document.getElementById('historyList').innerHTML=assess.length?assess.map(a=>`<div class="item"><strong>${esc(a.assetName)}</strong><div class="muted">${esc(a.date)} · ${a.score}% checks passed</div><small>${a.passed} passed · ${a.review} needs review</small></div>`).join(''):'<p class="muted">No assessments saved yet.</p>';
+}
+document.querySelectorAll('nav button').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('active',x===b));document.querySelectorAll('main section').forEach(s=>s.classList.toggle('active',s.id===b.dataset.tab));}));
+document.getElementById('addAsset').addEventListener('click',()=>{
+ const name=document.getElementById('assetName').value.trim(),url=document.getElementById('assetUrl').value.trim(),owner=document.getElementById('assetOwner').value.trim();
+ if(!name||!url||!owner){alert('Complete all fields.');return}
+ if(!document.getElementById('authorised').checked){alert('Confirm that you own the asset or have explicit permission.');return}
+ let parsed;try{parsed=new URL(url.includes('://')?url:'https://'+url);if(!['http:','https:'].includes(parsed.protocol))throw 0}catch(e){alert('Enter a valid website or host.');return}
+ const assets=read(store.assets);assets.push({id:Date.now().toString(),name,url:parsed.href,owner});write(store.assets,assets);
+ ['assetName','assetUrl','assetOwner'].forEach(id=>document.getElementById(id).value='');document.getElementById('authorised').checked=false;refresh();
+});
+document.getElementById('assetList').addEventListener('click',e=>{const id=e.target.dataset.remove;if(!id)return;if(confirm('Remove this asset from the local register?')){write(store.assets,read(store.assets).filter(a=>a.id!==id));refresh()}});
+document.getElementById('analyse').addEventListener('click',()=>{
+ const id=document.getElementById('headerAsset').value,raw=document.getElementById('rawHeaders').value;
+ const asset=read(store.assets).find(a=>a.id===id);if(!asset){alert('Select a registered authorised asset.');return}if(!raw.trim()){alert('Paste response headers first.');return}
+ const headers={};raw.split(/\r?\n/).forEach(line=>{const i=line.indexOf(':');if(i>0)headers[line.slice(0,i).trim().toLowerCase()]=line.slice(i+1).trim()});
+ const checks=[
+ ['Strict-Transport-Security','strict-transport-security','Enforces HTTPS in supporting browsers.','Use HTTPS and configure HSTS after confirming all subdomains support HTTPS.'],
+ ['Content-Security-Policy','content-security-policy','Helps limit the sources from which content can load.','Define a restrictive policy appropriate to the application; test before enforcing.'],
+ ['X-Content-Type-Options','x-content-type-options','Helps prevent MIME-type sniffing.','Set the value to nosniff.'],
+ ['Referrer-Policy','referrer-policy','Controls referrer information sent to other sites.','Choose a privacy-conscious policy such as strict-origin-when-cross-origin.'],
+ ['Permissions-Policy','permissions-policy','Restricts access to selected browser features.','Disable browser features the site does not need.'],
+ ['X-Frame-Options','x-frame-options','Legacy clickjacking protection; CSP frame-ancestors is the modern control.','Use CSP frame-ancestors; consider DENY or SAMEORIGIN where appropriate.']
+ ];
+ let passed=0,review=0;
+ const rows=checks.map(([label,key,why,fix])=>{const value=headers[key];const good=!!value&&(key!=='x-content-type-options'||value.toLowerCase()==='nosniff');if(good)passed++;else review++;return `<div class="result ${good?'pass':'review'}"><div class="row"><strong>${label}</strong><span class="pill">${good?'PRESENT':'REVIEW'}</span></div><div>${good?esc(value):'Not detected in supplied text'}</div><small>${why} ${good?'':'Suggested action: '+fix}</small></div>`}).join('');
+ const score=Math.round(passed/checks.length*100),date=new Date().toLocaleString();
+ document.getElementById('headerResults').innerHTML=`<h3>Results for ${esc(asset.name)}</h3><p><strong>${score}%</strong> of checked headers present · ${passed} present · ${review} to review</p>${rows}<p class="muted">This is a text-based header review, not a full security audit. Presence alone does not prove a header is correctly configured.</p><button class="secondary" id="saveAssessment">Save assessment</button>`;
+ document.getElementById('saveAssessment').addEventListener('click',()=>{const all=read(store.assessments);all.unshift({assetName:asset.name,date,score,passed,review});write(store.assessments,all);refresh();alert('Assessment saved on this device.')});
+});
+document.getElementById('exportData').addEventListener('click',()=>{const data={assets:read(store.assets),assessments:read(store.assessments),exportedAt:new Date().toISOString()};const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='ghost-access-assessment-data.json';a.click();URL.revokeObjectURL(a.href)});
+refresh();
+</script>
+</body>
+</html>
